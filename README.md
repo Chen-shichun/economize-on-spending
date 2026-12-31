@@ -90,7 +90,17 @@ cd ~/.workbuddy/skills/economize-on-spending
 python scripts/throttle_test.py        # 21 deterministic checks
 python scripts/ab_measure.py --tokenizer PATH
 # or: TOKENIZER_PATH=PATH python scripts/ab_measure.py
+
+python scripts/file_mode_test.py       # unique backup + atomic replace safety
+python scripts/model_regression_test.py
+python scripts/model_regression.py --self-check
 ```
+
+### Model-level regression (not run here)
+
+`benchmarks/model_cases.jsonl` has 15 cases covering facts, negation, scope, conditions, numbers, code, order and uncertainty. `python scripts/model_regression.py --outputs DIR` evaluates outputs from at least two models (`DIR/<model>/<case_id>.txt`); add `--allow-single-model` to declare a single-model check. No live model outputs are bundled and CI does not call models, so the repository only claims deterministic reference-compressor verification; collect and evaluate real model outputs before claiming cross-model semantic fidelity.
+
+`scripts/safe_file_write.py` is the tested reference helper for the file-mode rule (unique backup -> verify -> temporary file -> atomic replace; existing backups are never overwritten).
 
 ---
 
