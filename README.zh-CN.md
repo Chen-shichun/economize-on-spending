@@ -1,14 +1,14 @@
 # 🪙 节流（Economize on Spending）· 跨模型极简通信层
 
-> ✨ 让**任意大模型 / AI Agent** 用极简中文回复，砍掉 60–89% 输出 token，**技术信息零丢失**。
+> ✨ 让**任意大模型 / AI Agent** 用极简中文或英文回复：在公开样例与指定 tokenizer 下显著减少输出 token，同时优先保留事实、条件、范围与技术细节。
 
-节流 是一个**模型无关（model-agnostic）**的极简通信 skill：把冗余的中文表达压缩掉、把信息密度提上来——结果又短又准、人能直接读懂。
+节流 是一个**模型无关（model-agnostic）**的极简通信 skill，提供中文和英文两个语言包（`SKILL.zh-CN.md` / `SKILL.en.md`）：删掉冗余表达、提高信息密度，让回复更短且可读；语义与安全保真始终优先于压缩率。
 
 ---
 
 ## 🌱 缘起
 
-在 WorkBuddy 上用「蓝色大肥鱼」（DeepSeek 的戏称）时，一长串回复把 token 哗哗烧光，看着用量很心痛。于是动手做了这个 skill。开发过程中，刚好在 B 站刷到「原始人」（genshijin）超压缩通信的推广视频，受其「删冗余、留信息」思路启发，参考并迭代优化出这套更贴合中文、可跨任意大模型 / Agent 的规则——砍掉 60–89% 输出 token，**技术信息零丢失**。省下的 token，就是省下的钱和耐心。
+在 WorkBuddy 上用「蓝色大肥鱼」（DeepSeek 的戏称）时，一长串回复把 token 哗哗烧光，看着用量很心痛。于是动手做了这个 skill。开发过程中，刚好在 B 站刷到「原始人」（genshijin）超压缩通信的推广视频，受其「删冗余、留信息」思路启发，参考并迭代优化出这套更贴合中文、可跨任意大模型 / Agent 的规则——在公开样例和指定 tokenizer 下实测可显著减少输出 token，并用确定性回归用例持续校验语义边界。省下的 token，就是省下的钱和耐心。
 
 ---
 
@@ -24,15 +24,15 @@
 | **Cursor / Windsurf** | 写入 `.cursorrules` / 项目 rules |
 | **Gemini CLI** | 写入 `GEMINI.md` |
 | **Aider** | 写入 `CONVENTIONS.md` 或 `.aider.conf.yml` |
-| **任意 Chat / API** | 把 `SKILL.md` 正文作为 system prompt 片段注入 |
+| **任意 Chat / API** | 把对应语言包（`SKILL.zh-CN.md` / `SKILL.en.md`）作为 system prompt / 规则片段注入；`SKILL.md` 只是语言选择器 |
 
 > 🔗 各平台迁移模板见 [`references/port-guide.md`](references/port-guide.md)。
 
 ---
 
-## 📊 效果实测（非估算）
+## 📊 效果实测（公开样例 + 指定 tokenizer）
 
-同一题「2026 主流 AI 论文方向」，用 Qwen BPE 离线 tokenizer 实测：
+同一题「2026 主流 AI 论文方向」，用 Qwen2.5-0.5B 的 `tokenizer.json`（离线加载，不联网）实测：
 
 | 版本 | token | 占比 |
 |---|---|---|
@@ -40,7 +40,7 @@
 | 旧版节流 | 214 | 26% |
 | **新版（结构规则）** | **87** | **11%（省 89%）** |
 
-9 个关键事实（量化 / MoE / 57% / 水印 / AI4Science…）全部存活，无语义丢失。
+9 个关键事实（量化 / MoE / 57% / 水印 / AI4Science…）全部存活；该检查只验证关键词存在，不等同于语义无损。不同 tokenizer、模型和对话长度下占比会变化，可用 `scripts/ab_measure.py --tokenizer <tokenizer.json>` 复现（脚本还会输出规则包自身的 token 成本与摊薄所需回复次数）。
 
 ---
 
@@ -67,7 +67,7 @@
 - 🧩 LaTeX / 复杂 SQL / 正则边界等技术歧义
 - ❓ 用户困惑或追问
 
-**绝不改写的**：代码、命令、术语、路径、错误原文、数值、否定/例外词。
+**绝不改写的**：代码、命令、术语、路径、错误原文、数值、否定/例外词、概率/置信度、条件、范围与步骤顺序。
 
 ---
 
@@ -75,7 +75,7 @@
 
 ```bash
 cd ~/.workbuddy/skills/economize-on-spending
-python scripts/throttle_test.py        # 19 项确定性用例，全过即健康
+python scripts/throttle_test.py        # 21 项确定性用例，全过即健康
 python scripts/ab_measure.py --tokenizer PATH
 # 或：TOKENIZER_PATH=PATH python scripts/ab_measure.py
 ```
