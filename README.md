@@ -36,7 +36,7 @@ The rules are plain text, so **any agent that can read a system prompt / rules f
 | **Cursor / Windsurf** | Write into `.cursorrules` / project rules |
 | **Gemini CLI** | Write into `GEMINI.md` |
 | **Aider** | Write into `CONVENTIONS.md` or `.aider.conf.yml` |
-| **Any Chat / API** | Inject `SKILL.md` body as a system-prompt fragment |
+| **Any Chat / API** | Inject the language pack (`SKILL.zh-CN.md` / `SKILL.en.md`) as a system-prompt fragment; `SKILL.md` is only the selector |
 
 > 🔗 Per-platform migration templates: [`references/port-guide.md`](references/port-guide.md).
 
@@ -44,7 +44,7 @@ The rules are plain text, so **any agent that can read a system prompt / rules f
 
 ## 📊 Measured effect (not an estimate)
 
-Same prompt "2026 mainstream AI paper directions", measured with an offline Qwen BPE tokenizer:
+Same prompt "2026 mainstream AI paper directions", measured with the offline Qwen2.5-0.5B `tokenizer.json` (no network access):
 
 | Version | tokens | share |
 |---|---|---|
@@ -52,7 +52,7 @@ Same prompt "2026 mainstream AI paper directions", measured with an offline Qwen
 | Old throttle | 214 | 26% |
 | **New (structural rules)** | **87** | **11% (89% saved)** |
 
-All 9 key facts (quantization / MoE / 57% / watermark / AI4Science…) survived with no semantic loss.
+All 9 key facts (quantization / MoE / 57% / watermark / AI4Science…) are present; this spot-check only verifies keyword survival, not semantic equivalence. Ratios vary with tokenizer, model and conversation length. Reproduce with `python scripts/ab_measure.py --tokenizer <path>`; the script also reports the token cost of each language pack and how many replies it takes to amortize.
 
 ---
 
@@ -87,7 +87,7 @@ Temporarily revert to normal Chinese, then resume throttling, when:
 
 ```bash
 cd ~/.workbuddy/skills/economize-on-spending
-python scripts/throttle_test.py
+python scripts/throttle_test.py        # 21 deterministic checks
 python scripts/ab_measure.py --tokenizer PATH
 # or: TOKENIZER_PATH=PATH python scripts/ab_measure.py
 ```

@@ -89,22 +89,49 @@ NEW_THROTTLE = """2026 主流 5 方向：
 竞赛向：Agent+推理 或 效率量化（门槛低）。"""
 
 EN_NORMAL = """This fix may reduce latency, but it should be validated in staging before production. Keep the command npm install, version 1.2.3, date 2026-10-17, and the --force flag unchanged."""
-EN_THROTTLE = """May reduce latency → validate in staging first. Keep npm install, v1.2.3, 2026-10-17, --force unchanged."""
+EN_THROTTLE = """This fix may reduce latency → should validate in staging before production. Keep npm install, version 1.2.3, 2026-10-17, --force unchanged."""
 
-rows = [("Normal English", EN_NORMAL), ("English throttle", EN_THROTTLE), ("正常中文", NORMAL), ("旧节流(标准档)", OLD_THROTTLE), ("新节流(+结构规则)", NEW_THROTTLE)]
-base_n = n_tokens(NORMAL)
-print(f"{'版本':<20}{'字符':>7}{'token':>8}{'vs正常':>9}")
-for name, t in rows:
+rows = [
+    ("中文", "正常中文", NORMAL),
+    ("中文", "旧节流(标准档)", OLD_THROTTLE),
+    ("中文", "新节流(+结构规则)", NEW_THROTTLE),
+    ("English", "Normal English", EN_NORMAL),
+    ("English", "English throttle", EN_THROTTLE),
+]
+baseline = {
+    "中文": n_tokens(NORMAL),
+    "English": n_tokens(EN_NORMAL),
+}
+print(f"{'语言':<8}{'版本':<20}{'字符':>7}{'token':>8}{'vs同语言正常':>14}")
+for lang, name, t in rows:
     n = n_tokens(t)
-    print(f"{name:<20}{len(t):>7}{n:>8}{n/base_n:>8.0%}")
+    print(f"{lang:<8}{name:<20}{len(t):>7}{n:>8}{n/baseline[lang]:>13.0%}")
 
-# 语义保真 spot-check：关键事实必须存活
+# 语义保真 spot-check：只验证关键词仍在，不能证明语义无损
 KEY_FACTS = ["量化", "MoE", "test-time compute", "RL", "57%", "水印", "agent", "AI4Science", "竞赛"]
-EN_FACTS = ["may", "should", "npm install", "v1.2.3", "2026-10-17", "--force"]
+EN_FACTS = ["may", "should", "before production", "npm install", "version 1.2.3", "2026-10-17", "--force"]
 missing = [k for k in KEY_FACTS if k not in NEW_THROTTLE]
 print()
-print("关键事实存活检查:", "全部保留 ✅" if not missing else f"丢失: {missing}")
-
+print("中文关键事实存活检查:", "全部保留 ✅" if not missing else f"丢失: {missing}")
 en_missing = [k for k in EN_FACTS if k not in EN_THROTTLE]
-print("英文关键事实检查:", "全部保留 ✅" if not en_missing else f"丢失: {en_missing}")
-print("说明：未计入 system prompt/规则成本；跨模型账单需分别使用对应 tokenizer 复测。")
+print("英文关键事实存活检查:", "全部保留 ✅" if not en_missing else f"丢失: {en_missing}")
+print("说明：关键词检查≠语义无损；上表只比较回复文本，跨模型账单需用对应 tokenizer 复测。")
+
+# 规则成本：语言包作为 system prompt / 规则注入也要花 token，会话内可复用
+save_zh = n_tokens(NORMAL) - n_tokens(NEW_THROTTLE)
+save_en = n_tokens(EN_NORMAL) - n_tokens(EN_THROTTLE)
+for label, filename, save in (
+    ("中文规则包", "SKILL.zh-CN.md", save_zh),
+    ("English pack", "SKILL.en.md", save_en),
+):
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", filename)
+    if not os.path.isfile(path):
+        continue
+    with open(path, encoding="utf-8") as fh:
+        rule_tokens = n_tokens(fh.read())
+    if save > 0:
+        break_even = (rule_tokens + save - 1) // save
+        note = f"按本样例每次省 {save} token，约需 {break_even} 次同规模回复抵消"
+    else:
+        note = "本样例未体现净节省"
+    print(f"规则成本 {label} ({filename}): {rule_tokens} token；{note}")
