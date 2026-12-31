@@ -22,5 +22,11 @@ jobs:
         run: python -m compileall -q scripts
       - name: Run deterministic checks
         run: python scripts/throttle_test.py
+      - name: Run file-mode safety tests
+        run: python scripts/file_mode_test.py
+      - name: Run model-regression tests and corpus check
+        run: |
+          python scripts/model_regression_test.py
+          python scripts/model_regression.py --self-check
       - name: Validate measurement CLI
         run: python scripts/ab_measure.py --help

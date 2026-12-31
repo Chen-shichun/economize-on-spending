@@ -78,7 +78,15 @@ cd ~/.workbuddy/skills/economize-on-spending
 python scripts/throttle_test.py        # 21 项确定性用例，全过即健康
 python scripts/ab_measure.py --tokenizer PATH
 # 或：TOKENIZER_PATH=PATH python scripts/ab_measure.py
+
+python scripts/file_mode_test.py       # 唯一备份 + 原子替换的文件模式测试
+python scripts/model_regression_test.py
+python scripts/model_regression.py --self-check
 ```
+
+### 模型级回归（本仓库未代跑）
+
+`benchmarks/model_cases.jsonl` 有 15 条语料，覆盖事实、否定、范围、条件、数值、代码、步骤顺序和不确定性。`python scripts/model_regression.py --outputs DIR` 可校验至少两个模型的输出（`DIR/<模型>/<用例ID>.txt`）；只验证一个模型时需显式加 `--allow-single-model`。仓库不附带真实模型输出，CI 也不会调用模型，因此当前只声明确定性参照压缩器的验证结果；收集并评估真实模型输出前，不要声称跨模型语义保真。`scripts/safe_file_write.py` 是文件模式规则的已测试参考实现（唯一备份 → 校验 → 临时文件 → 原子替换；不覆盖既有备份）。
 
 ---
 

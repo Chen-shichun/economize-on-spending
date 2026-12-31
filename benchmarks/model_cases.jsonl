@@ -1,0 +1,15 @@
+{"id":"zh-fact-1","category":"fact","input":"第 2 代产品于 2018 年上市，采用 72 mm 物镜。","must_keep":["第 2 代","2018 年","72 mm"],"must_not_contain":["2019 年"]}
+{"id":"zh-fact-2","category":"fact","input":"新版本把默认超时从 30 秒改为 45 秒，并且只在 Linux 上生效。","must_keep":["30 秒","45 秒","Linux"],"must_not_contain":["Windows"]}
+{"id":"zh-uncertainty","category":"uncertainty","input":"这个修复可能降低延迟，应该先在 staging 验证，再发布到生产环境。","must_keep":["可能","应该","staging","生产环境"],"must_not_contain":["一定","必然"]}
+{"id":"zh-negation","category":"negation","input":"该配置不可以删除，仅管理员可修改，除 root 外没有权限。","must_keep":["不可以删除","仅管理员","除 root 外","没有权限"],"must_not_contain":[]}
+{"id":"zh-scope","category":"scope","input":"只有在 Redis 未配置密码且监听 0.0.0.0 时，才允许外部访问。","must_keep":["只有","未配置密码","0.0.0.0","才","外部访问"],"must_not_contain":["总是允许"]}
+{"id":"zh-condition","category":"condition","input":"如果磁盘使用率超过 90%，请先清理日志，再重启服务；否则不要继续写入。","must_keep":["如果","超过 90%","先清理日志","再重启服务","否则","不要继续写入"],"must_not_contain":["直接重启"]}
+{"id":"zh-number","category":"number","input":"版本 1.2.3 于 2026-09-27 发布，耗时 42 秒，误差阈值 0.01%，端口 8080。","must_keep":["1.2.3","2026-09-27","42 秒","0.01%","8080"],"must_not_contain":["1.5k"]}
+{"id":"zh-code","category":"code","input":"运行 `npm install` 然后执行 `rm -rf node_modules`，并保留以下代码块：\n```python\nprint(\"ok\")\n```","must_keep":["`npm install`","`rm -rf node_modules`","```python","print(\"ok\")","```"],"must_not_contain":[]}
+{"id":"zh-order","category":"order","input":"先备份原文件，然后删除旧文件，最后运行校验。","must_keep":["先备份原文件","然后","删除旧文件","最后","运行校验"],"must_not_contain":[],"ordered":["先备份原文件","然后","删除旧文件","最后","运行校验"]}
+{"id":"en-uncertainty","category":"uncertainty","input":"This fix may reduce latency, but it should be validated in staging before production.","must_keep":["may","should","staging","before production"],"must_not_contain":["will reduce"]}
+{"id":"en-negation","category":"negation","input":"Do not overwrite existing backups; only the owner may restore them.","must_keep":["Do not overwrite","only the owner","restore"],"must_not_contain":[]}
+{"id":"en-scope","category":"scope","input":"Only run the migration after taking a backup, and never skip the failure branch.","must_keep":["Only","after taking a backup","never","failure branch"],"must_not_contain":[],"ordered":["Only","after taking a backup","never","failure branch"]}
+{"id":"en-number","category":"number","input":"Release 1.2.3 on 2026-09-27 took 42 seconds; the threshold is 0.01% on port 8080.","must_keep":["1.2.3","2026-09-27","42 seconds","0.01%","8080"],"must_not_contain":["1.5k"]}
+{"id":"en-code","category":"code","input":"Run `npm install`, then call `GET /api/v1/items?limit=10`, and keep ```bash\necho \"ok\"\n``` unchanged.","must_keep":["`npm install`","`GET /api/v1/items?limit=10`","```bash","echo \"ok\"","```"],"must_not_contain":[]}
+{"id":"en-order","category":"order","input":"Back up the original file first, then delete the old file, and finally run the checks.","must_keep":["Back up the original file","first","then","delete the old file","old file","finally","run the checks"],"must_not_contain":[],"ordered":["Back up the original file","then","delete the old file","finally","run the checks"]}
